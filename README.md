@@ -9,11 +9,14 @@ Uses a native messaging host to save files to any location on your filesystem �
 - One-click export from the extension popup
 - Supports ChatGPT, Claude.ai, and Google Gemini
 - Converts HTML to clean Markdown (code blocks, formatting, tables preserved)
+- **Claude artifact export** — text artifacts are saved as Markdown, file artifacts (DOCX, PDF, etc.) are downloaded in their original format
 - Configurable save paths per platform
 - Metadata header with platform, timestamp, and message count
 - Automatic filename generation: `YYYY-MM-DD_slugified-title.md`
 
 ## Output
+
+### Chat transcript
 
 ```markdown
 # Chat Title
@@ -38,6 +41,20 @@ React is a JavaScript library for building user interfaces...
 
 *Exported by AI Chat Exporter*
 ```
+
+### Artifacts (Claude only)
+
+When "Include artifacts" is checked, artifacts are saved alongside the chat transcript:
+
+```
+claude-exports/
+├── 2026-02-10_my-conversation.md                      # Chat transcript
+└── 2026-02-10_my-conversation_artifacts/
+    ├── Research-Summary.md                             # Text artifact → Markdown
+    └── Project_Proposal.docx                           # File artifact → original format
+```
+
+Text artifacts (documents, analyses) are converted to Markdown. File artifacts (DOCX, PDF, CSV, etc.) are downloaded via Claude's API in their original format. File downloads require an active conversation sandbox — older conversations may return errors.
 
 ## Prerequisites
 
@@ -90,12 +107,12 @@ popup.js  →  content script (extracts DOM, converts to Markdown)
           →  background.js  →  native messaging host (writes file to disk)
 ```
 
-The extension injects platform-specific content scripts that know how to extract messages from each site's DOM. [Turndown](https://github.com/mixmark-io/turndown) handles HTML-to-Markdown conversion. The native messaging host is a Node.js script that receives the Markdown content via Chrome's [native messaging protocol](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) and writes it to an absolute file path.
+The extension injects platform-specific content scripts that know how to extract messages from each site's DOM. [Turndown](https://github.com/mixmark-io/turndown) handles HTML-to-Markdown conversion. The native messaging host is a Node.js script that receives content via Chrome's [native messaging protocol](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) and writes it to an absolute file path — either as UTF-8 text (chat transcripts, text artifacts) or raw binary (file artifacts).
 
 ## Project Structure
 
 ```
-ai-export-chrome/
+AIChatExporter/
 ├── manifest.json                     # Chrome extension manifest (V3)
 ├── background.js                     # Service worker — routes messages to native host
 ├── popup/
@@ -105,12 +122,12 @@ ai-export-chrome/
 ├── content-scripts/
 │   ├── extractor-common.js           # Shared: Turndown config, helpers, markdown assembly
 │   ├── chatgpt.js                    # ChatGPT DOM extractor
-│   ├── claude.js                     # Claude.ai DOM extractor
+│   ├── claude.js                     # Claude.ai DOM extractor + artifact extraction
 │   └── gemini.js                     # Gemini DOM extractor
 ├── lib/
 │   └── turndown.js                   # Turndown library (HTML → Markdown)
 ├── native-host/
-│   ├── ai_chat_exporter_host.js      # Node.js native messaging host
+│   ├── ai_chat_exporter_host.js      # Node.js native messaging host (text + binary writes)
 │   ├── com.aichatexporter.host.json  # Host manifest template
 │   └── install.sh                    # Registers the native host with Chrome
 └── icons/
@@ -128,6 +145,7 @@ ai-export-chrome/
 | "Run install.sh first" | The native messaging host isn't registered — run `./native-host/install.sh <extension-id>` |
 | "No messages found" | Make sure you have an actual conversation open, not the new-chat page |
 | "Wait for response to finish" | Claude is still streaming — wait for it to complete |
+| Artifact download returns 503 | The conversation sandbox has expired. This is a Claude server-side limitation for older conversations |
 
 ## Platform Compatibility
 

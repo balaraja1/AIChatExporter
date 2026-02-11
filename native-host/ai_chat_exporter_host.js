@@ -82,32 +82,40 @@ function sendMessage(message) {
 }
 
 async function handleMessage(message) {
-  if (!message || message.action !== 'writeFile') {
+  if (!message || !message.action) {
     sendMessage({ success: false, error: 'Unknown action' });
     return;
   }
 
-  const { filePath, content } = message;
+  const { action, filePath } = message;
 
   if (!filePath || typeof filePath !== 'string') {
     sendMessage({ success: false, error: 'Missing or invalid filePath' });
     return;
   }
 
-  if (content === undefined || content === null) {
-    sendMessage({ success: false, error: 'Missing content' });
-    return;
-  }
-
   try {
-    // Create directories if needed
     const dir = path.dirname(filePath);
     fs.mkdirSync(dir, { recursive: true });
 
-    // Write the file
-    fs.writeFileSync(filePath, content, 'utf-8');
-
-    sendMessage({ success: true, path: filePath });
+    if (action === 'writeFile') {
+      if (message.content === undefined || message.content === null) {
+        sendMessage({ success: false, error: 'Missing content' });
+        return;
+      }
+      fs.writeFileSync(filePath, message.content, 'utf-8');
+      sendMessage({ success: true, path: filePath });
+    } else if (action === 'writeBinaryFile') {
+      if (!message.base64) {
+        sendMessage({ success: false, error: 'Missing base64 content' });
+        return;
+      }
+      const buffer = Buffer.from(message.base64, 'base64');
+      fs.writeFileSync(filePath, buffer);
+      sendMessage({ success: true, path: filePath });
+    } else {
+      sendMessage({ success: false, error: 'Unknown action: ' + action });
+    }
   } catch (e) {
     sendMessage({ success: false, error: e.message });
   }

@@ -41,21 +41,27 @@ function sendToNativeHost(message) {
  */
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
   if (request.action === 'saveFile') {
-    const { filePath, content } = request;
-
     sendToNativeHost({
       action: 'writeFile',
-      filePath,
-      content,
+      filePath: request.filePath,
+      content: request.content,
     })
-      .then((result) => {
-        sendResponse(result);
-      })
-      .catch((err) => {
-        sendResponse({ success: false, error: err.message });
-      });
+      .then((result) => sendResponse(result))
+      .catch((err) => sendResponse({ success: false, error: err.message }));
 
-    return true; // keep channel open for async response
+    return true;
+  }
+
+  if (request.action === 'saveBinaryFile') {
+    sendToNativeHost({
+      action: 'writeBinaryFile',
+      filePath: request.filePath,
+      base64: request.base64,
+    })
+      .then((result) => sendResponse(result))
+      .catch((err) => sendResponse({ success: false, error: err.message }));
+
+    return true;
   }
 
   if (request.action === 'ping') {

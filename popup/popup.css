@@ -147,6 +147,12 @@ h1 {
   flex-direction: row;
 }
 
+.top-checkbox {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #374151;
+}
+
 .checkbox-label input[type="checkbox"] {
   margin: 0;
 }
