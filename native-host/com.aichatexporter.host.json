@@ -1,0 +1,9 @@
+{
+  "name": "com.aichatexporter.host",
+  "description": "AI Chat Exporter native messaging host - writes exported markdown files to disk",
+  "path": "/Users/balaraja/Projects/ai-export-chrome/native-host/ai_chat_exporter_host.js",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://EXTENSION_ID_HERE/"
+  ]
+}

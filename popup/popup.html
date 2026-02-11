@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="popup.css">
+  <title>AI Chat Exporter</title>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Chat Exporter</h1>
+
+    <div id="platform-badge" class="badge hidden"></div>
+
+    <div id="status" class="status hidden"></div>
+
+    <button id="export-btn" class="btn-export" disabled>
+      Export as Markdown
+    </button>
+
+    <div id="not-supported" class="status status-error hidden">
+      Open a ChatGPT, Claude, or Gemini chat first.
+    </div>
+
+    <!-- Settings -->
+    <details class="settings">
+      <summary>Settings</summary>
+      <div class="settings-body">
+        <label>
+          ChatGPT save path:
+          <input type="text" id="path-chatgpt" class="path-input"
+                 placeholder="/Users/balaraja/Documents/chatgpt-exports">
+        </label>
+        <label>
+          Claude save path:
+          <input type="text" id="path-claude" class="path-input"
+                 placeholder="/Users/balaraja/Documents/claude-exports">
+        </label>
+        <label>
+          Gemini save path:
+          <input type="text" id="path-gemini" class="path-input"
+                 placeholder="/Users/balaraja/Documents/gemini-exports">
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="include-metadata" checked>
+          Include metadata header
+        </label>
+        <button id="save-settings" class="btn-save">Save Settings</button>
+      </div>
+    </details>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
